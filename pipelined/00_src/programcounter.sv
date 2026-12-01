@@ -5,12 +5,13 @@ module programcounter #(
   input  wire             rst_ni,
   input  wire             clk_i,
   input  wire [WIDTH-1:0] pc_next_i,
+	input		wire						en_i,
   output reg  [WIDTH-1:0] pc_o
 );
 
   always_ff @(posedge clk_i or negedge rst_ni) begin : outputsignal
     if (~rst_ni) pc_o <= RESET_PC;
-    else         pc_o <= pc_next_i;
+	else if (en_i) pc_o <= pc_next_i; 
   end
 
 endmodule
