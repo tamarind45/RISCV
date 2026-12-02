@@ -5,6 +5,9 @@ module simple_bus (
 	input  logic [ 3:0] i_bmsk,
 	input  logic        i_wren,
 	output logic [31:0] o_rdata,
+	input	 logic        i_clk,
+	input  logic        i_rstn,
+	input  logic				i_rden,
 
     // get data from peripheral
 	input  logic [31:0] i_rdata_dmem,
@@ -40,7 +43,7 @@ module simple_bus (
 
 	demuxsimplebus demux_bus (.i_wdata(i_wdata), .i_bmsk(i_bmsk), .i_wren(i_wren), .i_fieldsel(fieldsel), .o_wdata(o_wdata), .o_bmsk(o_bmsk), .o_wren_dmem(o_wren_dmem), .o_wren_led(o_wren_led), .o_wren_hex(o_wren_hex), .o_wren_sw(o_wren_sw), .o_wren_key(o_wren_key), .o_wren_timer(o_wren_timer), .o_wren_gpio(o_wren_gpio), .o_wren_tb(o_wren_tb));
 
-	muxsimplebus mux_bus (.i_fieldsel(fieldsel), .i_rdata_dmem(i_rdata_dmem), .i_rdata_led(i_rdata_led), .i_rdata_hex(i_rdata_hex), .i_rdata_sw(i_rdata_sw), .i_rdata_key(i_rdata_key), .i_rdata_timer(i_rdata_timer), .i_rdata_gpio(i_rdata_gpio), .o_rdata(o_rdata));
+	muxsimplebus mux_bus (.i_clk(i_clk), .i_rstn(i_rstn), .i_rden(i_rden), .i_fieldsel(fieldsel), .i_rdata_dmem(i_rdata_dmem), .i_rdata_led(i_rdata_led), .i_rdata_hex(i_rdata_hex), .i_rdata_sw(i_rdata_sw), .i_rdata_key(i_rdata_key), .i_rdata_timer(i_rdata_timer), .i_rdata_gpio(i_rdata_gpio), .o_rdata(o_rdata));
 //============================================================================================================//
 
 endmodule

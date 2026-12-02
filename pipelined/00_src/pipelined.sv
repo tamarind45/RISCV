@@ -12,6 +12,7 @@ module pipelined #(
   output logic [WIDTH-1:0]    o_dmem_wdata,
   output logic [      3:0]    o_dmem_bmsk,
   output logic                o_dmem_wren,
+  output logic                o_dmem_rden,
   input  wire  [WIDTH-1:0]    i_dmem_rdata,
   output logic                o_db_valid
 );
@@ -148,6 +149,7 @@ module pipelined #(
   assign o_imem_addr        = rst_ni ? if_pc_next : 32'h8000_0000;
   assign if_instruction     = i_imem_rdata;
   assign o_db_valid         = wb_valid;
+  assign o_dmem_rden        = mem_mem_read_en;
 
   // Assign EX Branch Logic
   assign ex_update_en       = ~(ex_br_signal[0] & ex_br_signal[1] & ex_br_signal[2]);
