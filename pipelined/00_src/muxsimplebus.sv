@@ -18,6 +18,7 @@ module muxsimplebus (
 //====================================DECLARATION==============================================================//
 	wire [31:0] rdata_periph;
 	wire [31:0] rdata_periph_q;  
+	wire dmem_sel_q;
 //=========================================================================================
 
 //====================================COMBINATIONAL LOGIC=====================================================//
@@ -28,11 +29,11 @@ module muxsimplebus (
 	                      (i_rdata_timer & {32{i_fieldsel[5]}}) |
 	                      (i_rdata_gpio  & {32{i_fieldsel[6]}});
 
-	assign o_rdata = (i_rdata_dmem & {32{i_fieldsel[0]}}) | rdata_periph_q;
+	assign o_rdata = (i_rdata_dmem & {32{dmem_sel_q}}) | rdata_periph_q;
 //============================================================================================================//
-
 
 //==========================================MODULE============================================================//
 	d_ffnbits #(.WIDTH(32)) periph_ff (.i_d(rdata_periph), .i_clk(i_clk), .i_rst(~i_rstn), .i_en(i_rden), .o_q(rdata_periph_q));
+	d_ffnbits #(.WIDTH(1)) dmem_sel_ff (.i_d(i_fieldsel[0]), .i_clk(i_clk), .i_rst(~i_rstn), .i_en(i_rden), .o_q(dmem_sel_q));
 //============================================================================================================//
 endmodule
