@@ -12,14 +12,24 @@ module muxsimplebus (
 	output logic [31:0] o_rdata
 );
 
+//====================================DECLARATION==============================================================//
+	wire [31:0] rdata_periph;
+	wire [31:0] rdata_periph_q;  
+//=========================================================================================
+
 //====================================COMBINATIONAL LOGIC=====================================================//
-	assign o_rdata = (i_rdata_dmem  & {32{i_fieldsel[0]}}) |
-	                 (i_rdata_led   & {32{i_fieldsel[1]}}) |
-	                 (i_rdata_hex   & {32{i_fieldsel[2]}}) |
-	                 (i_rdata_sw    & {32{i_fieldsel[3]}}) |
-	                 (i_rdata_key   & {32{i_fieldsel[4]}}) |
-	                 (i_rdata_timer & {32{i_fieldsel[5]}}) |
-	                 (i_rdata_gpio  & {32{i_fieldsel[6]}});
+	assign rdata_periph = (i_rdata_led   & {32{i_fieldsel[1]}}) |
+	                      (i_rdata_hex   & {32{i_fieldsel[2]}}) |
+	                      (i_rdata_sw    & {32{i_fieldsel[3]}}) |
+	                      (i_rdata_key   & {32{i_fieldsel[4]}}) |
+	                      (i_rdata_timer & {32{i_fieldsel[5]}}) |
+	                      (i_rdata_gpio  & {32{i_fieldsel[6]}});
+
+	assign o_rdata = i_rdata_dmem | rdata_periph_q;
 //============================================================================================================//
 
+
+//==========================================MODULE============================================================//
+	d_ffnbits #(.WIDTH(32)) periph_ff (.i_d(rdata_periph), .i_clk(i_clk), .i_rst(~i_rstn), .i_en(1'b1), .o_q(rdata_periph_q));
+//============================================================================================================//
 endmodule
