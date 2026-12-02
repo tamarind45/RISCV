@@ -5,6 +5,7 @@ module imem #(
 )(
   input  logic        i_clk,
   input  logic [31:0] i_addr,
+  input  logic        i_en,
   output logic [31:0] o_data
 );
 
@@ -28,14 +29,16 @@ module imem #(
 
 //*********************************************//
 
-//*******************Combinational Logic*******************//
+//*******************Sequential Logic*******************//
 
-  always_comb begin : outputsignal
-    if (is_mem) o_data = memory[offset_addr[ADDR_WIDTH-1:2]];
-    else        o_data = '0;
+  always_ff @(posedge i_clk) begin : outputsignal
+    if (i_en) begin
+      if (is_mem) o_data <= memory[offset_addr[ADDR_WIDTH-1:2]];
+      else        o_data <= '0;
+    end
   end
 
-//*********************************************************//
+//******************************************************//
 
 //*******************Module*******************//
 

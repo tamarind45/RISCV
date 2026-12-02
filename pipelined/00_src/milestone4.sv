@@ -34,6 +34,7 @@ module milestone4 (
 
 //====================================DECLARATION==============================================================//
 	wire [31:0] imem_addr;
+	wire        imem_en;
 	wire [31:0] imem_rdata;
 
 	wire [31:0] core_addr;
@@ -65,9 +66,9 @@ module milestone4 (
 //============================================================================================================//
 
 //==========================================MODULE============================================================//
-	pipelined core (.i_clk(i_clk), .i_rstn(i_rstn), .o_imem_addr(imem_addr), .i_imem_rdata(imem_rdata), .o_dmem_addr(core_addr), .o_dmem_wdata(core_wdata), .o_dmem_bmsk(core_bmsk), .o_dmem_wren(core_wren), .i_dmem_rdata(core_rdata), .o_db_valid(o_db_valid));
+	pipelined core (.i_clk(i_clk), .i_rstn(i_rstn), .o_imem_addr(imem_addr), .o_imem_en(imem_en), .i_imem_rdata(imem_rdata), .o_dmem_addr(core_addr), .o_dmem_wdata(core_wdata), .o_dmem_bmsk(core_bmsk), .o_dmem_wren(core_wren), .i_dmem_rdata(core_rdata), .o_db_valid(o_db_valid));
 
-	imem #(.START_ADDR(32'h8000_0000), .ADDR_WIDTH(`IMEM_ADDR_WIDTH)) instr_mem (.i_clk(i_clk), .i_addr(imem_addr), .o_data(imem_rdata));
+	imem #(.START_ADDR(32'h8000_0000), .ADDR_WIDTH(`IMEM_ADDR_WIDTH)) instr_mem (.i_clk(i_clk), .i_addr(imem_addr), .i_en(imem_en), .o_data(imem_rdata));
 
 	simple_bus bus (.i_addr(core_addr), .i_wdata(core_wdata), .i_bmsk(core_bmsk), .i_wren(core_wren), .o_rdata(core_rdata), .i_rdata_dmem(rdata_dmem), .i_rdata_led(rdata_led), .i_rdata_hex(rdata_hex), .i_rdata_sw(rdata_sw), .i_rdata_key(rdata_key), .i_rdata_timer(rdata_timer), .i_rdata_gpio(rdata_gpio), .o_addr(bus_addr), .o_wdata(bus_wdata), .o_bmsk(bus_bmsk), .o_wren_dmem(wren_dmem), .o_wren_led(wren_led), .o_wren_hex(wren_hex), .o_wren_sw(wren_sw), .o_wren_key(wren_key), .o_wren_timer(wren_timer), .o_wren_gpio(wren_gpio), .o_wren_tb(wren_tb));
 

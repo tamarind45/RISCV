@@ -6,6 +6,7 @@ module pipelined #(
   input  wire                 i_clk,
   input  wire                 i_rstn,
   output logic [WIDTH-1:0]    o_imem_addr,
+  output logic                o_imem_en,
   input  wire  [WIDTH-1:0]    i_imem_rdata,
   output logic [WIDTH-1:0]    o_dmem_addr,
   output logic [WIDTH-1:0]    o_dmem_wdata,
@@ -143,7 +144,8 @@ module pipelined #(
   assign if_pc_next         = fix_signal ? pc_recovery : pc_pre;
 
   // Assign IMEM interface and committed-instruction valid
-  assign o_imem_addr        = if_pc;
+  assign o_imem_en          = ~id_hazard;
+  assign o_imem_addr        = rst_ni ? if_pc_next : 32'h8000_0000;
   assign if_instruction     = i_imem_rdata;
   assign o_db_valid         = wb_valid;
 
@@ -176,7 +178,7 @@ module pipelined #(
 //==========================================MODULE============================================================//
 
   // IF Stage
-  programcounter      pc_u      (.rst_ni(rst_ni), .clk_i(clk_i), .en_i(~id_hazard), .pc_next_i(if_pc_next), .pc_o(if_pc));
+  programcounter      pc_u      (.rst_ni(rst_ni), .clk_i(clk_i), .en_i(o_imem_en), .pc_next_i(if_pc_next), .pc_o(if_pc));
   add_subtract_32bits add_pc_if (.x_i(if_pc), .y_i(32'd4), .cin_i(1'b0), .s_o(if_pc_four), .cout_o(), .final_cin_o());
   bpu                 bpu_inst  (.clk_i(clk_i), .pc_i(if_pc), .pc_update_i(ex_pc), .pc_target_i(ex_jump_target), .br_result_i(ex_actual_branch), .update_en_i(ex_update_en), .pc_target_o(bpu_pc_target), .predict_o(bpu_predict), .valid_o(bpu_valid));
   
