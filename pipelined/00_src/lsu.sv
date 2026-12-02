@@ -32,15 +32,17 @@ module lsu #(
   wire         sign_byte;
   wire         sign_half;
 
+  wire         funct3_q
+
 //============================================================================================================//
 
 //====================================COMBINATIONAL LOGIC=====================================================//
 
   assign byte_offset  = i_addr[1:0];
 
-  assign is_byte      = ~i_funct3[1] & ~i_funct3[0];
-  assign is_half      = ~i_funct3[1] &  i_funct3[0];
-  assign is_word      =  i_funct3[1] & ~i_funct3[0];
+  assign is_byte      = ~funct3_q[1] & ~funct3_q[0];
+  assign is_half      = ~funct3_q[1] &  funct3_q[0];
+  assign is_word      =  funct3_q[1] & ~funct3_q[0];
 
   // ---------- Địa chỉ và write enable: đi thẳng, không lọc ----------
   assign o_dmem_addr  = i_addr;
@@ -69,8 +71,8 @@ module lsu #(
   end
 
   // funct3[2] = 1 là unsigned (LBU, LHU), = 0 là signed (LB, LH)
-  assign sign_byte    = ~i_funct3[2] & byte_sel[7];
-  assign sign_half    = ~i_funct3[2] & half_sel[15];
+  assign sign_byte    = ~funct3_q[2] & byte_sel[7];
+  assign sign_half    = ~funct3_q[2] & half_sel[15];
 
   always_comb begin : load_result
     if      (is_byte) o_ld_data = {{24{sign_byte}}, byte_sel};
@@ -80,4 +82,8 @@ module lsu #(
 
 //============================================================================================================//
 
+
+//==========================================MODULE============================================================//
+	d_ffnbits #(.WIDTH(3)) funct3_ff (.i_d(i_funct3), .i_clk(i_clk), .i_rst(~i_rstn), .i_en(1'b1), .o_q(funct3_q));
+//============================================================================================================//
 endmodule
