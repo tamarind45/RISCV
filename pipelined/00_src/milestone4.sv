@@ -72,7 +72,7 @@ module milestone4 (
 
 	imem #(.START_ADDR(32'h8000_0000), .ADDR_WIDTH(`IMEM_ADDR_WIDTH)) instr_mem (.i_clk(i_clk), .i_addr(imem_addr), .i_en(imem_en), .o_data(imem_rdata));
 
-	simple_bus bus (i_clk(i_clk), .i_rstn(i_rstn), .i_rden(dmem_rden), .i_addr(core_addr), .i_wdata(core_wdata), .i_bmsk(core_bmsk), .i_wren(core_wren), .o_rdata(core_rdata), .i_rdata_dmem(rdata_dmem), .i_rdata_led(rdata_led), .i_rdata_hex(rdata_hex), .i_rdata_sw(rdata_sw), .i_rdata_key(rdata_key), .i_rdata_timer(rdata_timer), .i_rdata_gpio(rdata_gpio), .o_addr(bus_addr), .o_wdata(bus_wdata), .o_bmsk(bus_bmsk), .o_wren_dmem(wren_dmem), .o_wren_led(wren_led), .o_wren_hex(wren_hex), .o_wren_sw(wren_sw), .o_wren_key(wren_key), .o_wren_timer(wren_timer), .o_wren_gpio(wren_gpio), .o_wren_tb(wren_tb));
+	simple_bus bus (.i_clk(i_clk), .i_rstn(i_rstn), .i_rden(dmem_rden), .i_addr(core_addr), .i_wdata(core_wdata), .i_bmsk(core_bmsk), .i_wren(core_wren), .o_rdata(core_rdata), .i_rdata_dmem(rdata_dmem), .i_rdata_led(rdata_led), .i_rdata_hex(rdata_hex), .i_rdata_sw(rdata_sw), .i_rdata_key(rdata_key), .i_rdata_timer(rdata_timer), .i_rdata_gpio(rdata_gpio), .o_addr(bus_addr), .o_wdata(bus_wdata), .o_bmsk(bus_bmsk), .o_wren_dmem(wren_dmem), .o_wren_led(wren_led), .o_wren_hex(wren_hex), .o_wren_sw(wren_sw), .o_wren_key(wren_key), .o_wren_timer(wren_timer), .o_wren_gpio(wren_gpio), .o_wren_tb(wren_tb));
 
 	dmem #(.START_ADDR(32'h8400_0000), .ADDR_WIDTH(`DMEM_ADDR_WIDTH)) data_mem (.i_clk(i_clk), .i_addr(bus_addr), .i_rden(dmem_rden), .i_wdata(bus_wdata), .i_bmsk(bus_bmsk), .i_wren(wren_dmem), .o_rdata(rdata_dmem));
 
