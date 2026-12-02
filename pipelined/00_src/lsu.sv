@@ -79,6 +79,9 @@ module lsu #(
   assign ld_is_byte = ~funct3_q[1] & ~funct3_q[0];
   assign ld_is_half = ~funct3_q[1] &  funct3_q[0];
 
+  assign sign_byte = ~funct3_q[2] & byte_sel[7];
+  assign sign_half = ~funct3_q[2] & half_sel[15];
+
   always_comb begin : load_result
     if      (ld_is_byte) o_ld_data = {{24{sign_byte}}, byte_sel};
     else if (ld_is_half) o_ld_data = {{16{sign_half}}, half_sel};

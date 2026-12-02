@@ -85,7 +85,6 @@ module memwb_reg #(
       reg_valid         <= '0;
       reg_flushorhazard <= '0;
       reg_pc            <= '0;
-      reg_data_rd       <= '0;
       reg_result        <= '0;
       reg_rd_addr_write <= '0;
       reg_ctrl          <= '0;
