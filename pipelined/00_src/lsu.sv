@@ -1,6 +1,8 @@
 module lsu #(
   parameter WIDTH = 32
 )(
+	input	wire             i_clk,
+	input	wire             i_rstn,
   // từ datapath
   input  wire [WIDTH-1:0] i_addr,        // địa chỉ byte (alu_result)
   input  wire [WIDTH-1:0] i_wdata,       // rs2_data
@@ -32,7 +34,10 @@ module lsu #(
   wire         sign_byte;
   wire         sign_half;
 
-  wire         funct3_q
+  wire [2:0] funct3_q;
+  wire [1:0] byte_offset_q;
+  wire       ld_is_byte;
+  wire       ld_is_half;
 
 //============================================================================================================//
 
@@ -40,9 +45,9 @@ module lsu #(
 
   assign byte_offset  = i_addr[1:0];
 
-  assign is_byte      = ~funct3_q[1] & ~funct3_q[0];
-  assign is_half      = ~funct3_q[1] &  funct3_q[0];
-  assign is_word      =  funct3_q[1] & ~funct3_q[0];
+  assign is_byte      = ~i_funct3[1] & ~i_funct3[0];
+  assign is_half      = ~i_funct3[1] &  i_funct3[0];
+  assign is_word      =  i_funct3[1] & ~i_funct3[0];
 
   // ---------- Địa chỉ và write enable: đi thẳng, không lọc ----------
   assign o_dmem_addr  = i_addr;
@@ -58,7 +63,7 @@ module lsu #(
 
   // ---------- Load: chọn byte / half ----------
   always_comb begin : byte_select
-    case (byte_offset)
+    case (byte_offset_q)
       2'b00:   byte_sel = i_dmem_rdata[ 7: 0];
       2'b01:   byte_sel = i_dmem_rdata[15: 8];
       2'b10:   byte_sel = i_dmem_rdata[23:16];
@@ -67,16 +72,16 @@ module lsu #(
   end
 
   always_comb begin : half_select
-    half_sel = byte_offset[1] ? i_dmem_rdata[31:16] : i_dmem_rdata[15:0];
+    half_sel = byte_offset_q[1] ? i_dmem_rdata[31:16] : i_dmem_rdata[15:0];
   end
 
   // funct3[2] = 1 là unsigned (LBU, LHU), = 0 là signed (LB, LH)
-  assign sign_byte    = ~funct3_q[2] & byte_sel[7];
-  assign sign_half    = ~funct3_q[2] & half_sel[15];
+  assign ld_is_byte = ~funct3_q[1] & ~funct3_q[0];
+  assign ld_is_half = ~funct3_q[1] &  funct3_q[0];
 
   always_comb begin : load_result
-    if      (is_byte) o_ld_data = {{24{sign_byte}}, byte_sel};
-    else if (is_half) o_ld_data = {{16{sign_half}}, half_sel};
+    if      (ld_is_byte) o_ld_data = {{24{sign_byte}}, byte_sel};
+    else if (ld_is_half) o_ld_data = {{16{sign_half}}, half_sel};
     else              o_ld_data = i_dmem_rdata;                 // LW
   end
 
@@ -84,6 +89,6 @@ module lsu #(
 
 
 //==========================================MODULE============================================================//
-	d_ffnbits #(.WIDTH(3)) funct3_ff (.i_d(i_funct3), .i_clk(i_clk), .i_rst(~i_rstn), .i_en(1'b1), .o_q(funct3_q));
+		d_ffnbits #(.WIDTH(5)) ld_ctrl_ff (.i_d({i_funct3, i_addr[1:0]}), .i_clk(i_clk), .i_rst(~i_rstn), .i_en(1'b1), .o_q({funct3_q, byte_offset_q}));
 //============================================================================================================//
 endmodule
