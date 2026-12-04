@@ -7,6 +7,7 @@ module dmem #(
 	input  logic [31:0] i_wdata,
 	input  logic [ 3:0] i_bmsk,
 	input  logic        i_wren,
+	input  logic        i_rden,
 	output logic [31:0] o_rdata
 );
 
@@ -25,14 +26,11 @@ module dmem #(
 //============================================================================================================//
 
 	initial begin
-			for (int i = 0; i < WORD_DEPTH; i++) memory[i] = '0;   // tránh đọc ra X ở ô chưa ghi
+		for (int i = 0; i < WORD_DEPTH; i++) memory[i] = '0;   // tránh đọc ra X ở ô chưa ghi
 	end
 
 //====================================COMBINATIONAL LOGIC=====================================================//
-	always_comb begin : outputread
-		if (is_mem) o_rdata = memory[word_idx];
-		else        o_rdata = '0;
-	end
+
 //============================================================================================================//
 
 //=====================================SEQUENTIAL LOGIC=======================================================//
@@ -43,6 +41,7 @@ module dmem #(
 			if (i_bmsk[2]) memory[word_idx][23:16] <= i_wdata[23:16];
 			if (i_bmsk[3]) memory[word_idx][31:24] <= i_wdata[31:24];
 		end
+		if (is_mem & i_rden) o_rdata <= memory[word_idx];
 	end
 //============================================================================================================//
 

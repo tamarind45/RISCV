@@ -10,7 +10,6 @@ module memwb_reg #(
 
   // Data Signals
   input   wire  [WIDTH-1:0]       mem_pc_i,
-  input   wire  [WIDTH-1:0]       mem_data_rd_i,
   input   wire  [WIDTH-1:0]       mem_result_i,
 
   // Address Signals
@@ -33,7 +32,6 @@ module memwb_reg #(
 
   // Data Signals Output
   output  logic [WIDTH-1:0]       wb_pc_o,
-  output  logic [WIDTH-1:0]       wb_data_rd_o,
   output  logic [WIDTH-1:0]       wb_result_o,
 
   // Address Signals Output
@@ -52,7 +50,6 @@ module memwb_reg #(
   reg                   reg_memtoreg;
   reg                   reg_valid;
   reg [WIDTH-1:0]       reg_pc;
-  reg [WIDTH-1:0]       reg_data_rd;
   reg [WIDTH-1:0]       reg_result;
   reg [REG_LENGTH-1:0]  reg_rd_addr_write;
   reg                   reg_flushorhazard;
@@ -64,7 +61,6 @@ module memwb_reg #(
   assign wb_memtoreg_o      = reg_memtoreg;
   assign wb_valid_o         = reg_valid;
   assign wb_pc_o            = reg_pc;
-  assign wb_data_rd_o       = reg_data_rd;
   assign wb_result_o        = reg_result;
   assign wb_rd_addr_write_o = reg_rd_addr_write;
   assign wb_flushorhazard_o = reg_flushorhazard;
@@ -89,7 +85,6 @@ module memwb_reg #(
       reg_valid         <= '0;
       reg_flushorhazard <= '0;
       reg_pc            <= '0;
-      reg_data_rd       <= '0;
       reg_result        <= '0;
       reg_rd_addr_write <= '0;
       reg_ctrl          <= '0;
@@ -100,7 +95,6 @@ module memwb_reg #(
       reg_memtoreg      <= mem_memtoreg_i;
       reg_valid         <= mem_valid_i;
       reg_pc            <= mem_pc_i;
-      reg_data_rd       <= mem_data_rd_i;
       reg_result        <= mem_result_i;
       reg_rd_addr_write <= mem_rd_addr_write_i;
       reg_flushorhazard <= mem_flushorhazard_i;
