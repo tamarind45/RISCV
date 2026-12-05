@@ -14,7 +14,9 @@ module pipelined #(
   output logic                o_dmem_wren,
   output logic                o_dmem_rden,
   input  wire  [WIDTH-1:0]    i_dmem_rdata,
-  output logic                o_db_valid
+  output logic                o_db_valid,
+  output logic                o_db_branch,
+  output logic                o_db_mispred
 );
 
 //====================================DECLARATION==============================================================//
@@ -174,6 +176,8 @@ module pipelined #(
   // Assign WB Writeback MUX
   assign wb_re_data         = wb_memtoreg ? wb_data_rd : wb_alu_result;
   assign wb_rd_data         = wb_re_data;   // JAL/JALR: pc+4 da duoc chon o EX (ex_alu_final_result)
+  assign o_db_branch        = wb_ctrl;
+  assign o_db_mispred       = wb_fix;
 
 //============================================================================================================//
 

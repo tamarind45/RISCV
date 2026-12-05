@@ -29,7 +29,9 @@ module milestone4 (
 	output logic        o_print_valid,
 	output logic [ 7:0] o_print_char,
 	output logic        o_halt,
-	output logic        o_db_valid
+	output logic        o_db_valid,
+	output logic        o_db_branch,
+	output logic        o_db_mispred
 );
 
 //====================================DECLARATION==============================================================//
@@ -68,7 +70,7 @@ module milestone4 (
 //============================================================================================================//
 
 //==========================================MODULE============================================================//
-	pipelined core (.i_clk(i_clk), .i_rstn(i_rstn), .o_imem_addr(imem_addr), .o_dmem_rden(dmem_rden), .o_imem_en(imem_en), .i_imem_rdata(imem_rdata), .o_dmem_addr(core_addr), .o_dmem_wdata(core_wdata), .o_dmem_bmsk(core_bmsk), .o_dmem_wren(core_wren), .i_dmem_rdata(core_rdata), .o_db_valid(o_db_valid));
+	pipelined core (.i_clk(i_clk), .i_rstn(i_rstn), .o_imem_addr(imem_addr), .o_dmem_rden(dmem_rden), .o_imem_en(imem_en), .i_imem_rdata(imem_rdata), .o_dmem_addr(core_addr), .o_dmem_wdata(core_wdata), .o_dmem_bmsk(core_bmsk), .o_dmem_wren(core_wren), .i_dmem_rdata(core_rdata), .o_db_valid(o_db_valid), .o_db_branch(o_db_branch), .o_db_mispred(o_db_mispred));
 
 	imem #(.START_ADDR(32'h8000_0000), .ADDR_WIDTH(`IMEM_ADDR_WIDTH)) instr_mem (.i_clk(i_clk), .i_addr(imem_addr), .i_en(imem_en), .o_data(imem_rdata));
 
